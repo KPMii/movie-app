@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import Search from './Search'
+import Spinner from './Spinner';
+import MovieCard from './MovieCard';
 import './App.css'
 
 // API
@@ -74,16 +76,16 @@ const App = () => {
       </header>
 
       <section className='all-movies'>
-        <h2>All Movies</h2>
+        <h2 className='mt-[20px]'>All Movies</h2>
 
         {isLoading ? (
-          <p className='text-white'>Loading ...</p>
+          <Spinner/>
         ) : errorMessage ? (
           <p className='text-red-500'></p>
         ) : (
           <ul>
             {movieList.map((movie) => (
-              <p className='text-white'>{movie.title}</p>
+              <MovieCard key={movie.id} movie={movie}/>
             ))}
           </ul>
 
