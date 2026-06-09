@@ -3,6 +3,8 @@ import Search from './Search'
 import Spinner from './Spinner';
 import MovieCard from './MovieCard';
 import './App.css'
+import { useDebounce } from 'react-use'
+import { updateSearchCount } from './appwrite';
 
 // API
 
@@ -25,15 +27,19 @@ const App = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const [movieList, setMovieList] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [debouncedSearchedterm, setDebouncedSearchedterm] = useState('')
+
+  useDebounce(() => setDebouncedSearchedterm(searchTerm), 500, [searchTerm])
 
   // !-- Async --
 
-  const fetchMovies = async () => {
+  const fetchMovies = async (query = '') => {
     setIsLoading(true);
     setErrorMessage(null);
 
     try{
-      const endpoint = `${API_BASE_URL}/discover/movie?sort_by=popularity.desc`;
+      const endpoint = query ? `${API_BASE_URL}/search/movie?query=${encodeURIComponent(query)}` 
+      : `${API_BASE_URL}/discover/movie?sort_by=popularity.desc`;
 
       const response = await fetch(endpoint, API_OPTIONS);
 
@@ -50,6 +56,8 @@ const App = () => {
       }
 
       setMovieList(data.results || [])
+
+      updateSearchCount();
     } catch(error) {
       console.error(`Error Fetching Movies ${error}`)
       setErrorMessage('Error fetching movies. Please try again later.')
@@ -59,8 +67,8 @@ const App = () => {
   }
 
   useEffect(() => {
-    fetchMovies();
-  }, []);
+    fetchMovies(searchTerm);
+  }, [searchTerm]);
 
 
   // !-- Component-frontEnd --
