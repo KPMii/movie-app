@@ -3,8 +3,8 @@ import Search from './Search'
 import Spinner from './Spinner';
 import MovieCard from './MovieCard';
 import './App.css'
-import { useDebounce } from 'react-use'
-import { updateSearchCount } from './appwrite';
+import { useDebounce } from 'use-debounce'
+import { getTrendingMovies, updateSearchCount } from './appwrite';
 
 // API
 
@@ -27,9 +27,9 @@ const App = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const [movieList, setMovieList] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [debouncedSearchedterm, setDebouncedSearchedterm] = useState('')
+  const [trendingMovies, setTrendingMovies] = useState([])
 
-  useDebounce(() => setDebouncedSearchedterm(searchTerm), 500, [searchTerm])
+  const [debouncedSearchTerm] = useDebounce(searchTerm, 500);
 
   // !-- Async --
 
@@ -57,8 +57,10 @@ const App = () => {
 
       setMovieList(data.results || [])
 
-      updateSearchCount();
-    } catch(error) {
+      if(query && data.results.length > 0){
+        await updateSearchCount(query, data.results[0])
+      }
+    } catch (error) {
       console.error(`Error Fetching Movies ${error}`)
       setErrorMessage('Error fetching movies. Please try again later.')
     } finally {
@@ -66,9 +68,24 @@ const App = () => {
     }
   }
 
+  const loadTrendingMovies = async () => {
+    try{
+      const movies = await getTrendingMovies();
+
+      setTrendingMovies(movies);
+    }
+    catch(error){
+      console.error(`Error fetching trending movies: ${error}`)
+    }
+  }
+
   useEffect(() => {
-    fetchMovies(searchTerm);
-  }, [searchTerm]);
+  fetchMovies(debouncedSearchTerm);
+}, [debouncedSearchTerm]);
+
+  useEffect(() => {
+    loadTrendingMovies();
+  }, []);
 
 
   // !-- Component-frontEnd --
@@ -83,13 +100,27 @@ const App = () => {
         <Search searchTerm={searchTerm} setSearchTerm={setSearchTerm}/>
       </header>
 
+      {trendingMovies.length > 0 && (
+        <section className='trending'>
+          <h2>Trending Movies</h2>
+          <ul>
+            {trendingMovies.map((movie, index) => (
+              <li key={movie.$id}>
+                <p>{index + 1}</p>
+                <img src={movie.poster_url} alt={movie.title} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section className='all-movies'>
-        <h2 className='mt-[20px]'>All Movies</h2>
+        <h2>All Movies</h2>
 
         {isLoading ? (
           <Spinner/>
         ) : errorMessage ? (
-          <p className='text-red-500'></p>
+          <p className='text-red-500'>{errorMessage}</p>
         ) : (
           <ul>
             {movieList.map((movie) => (
