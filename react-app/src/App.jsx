@@ -27,8 +27,7 @@ const App = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const [movieList, setMovieList] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [trendingMovies, setTrendingMovies] = useState([])
-
+  const [trendingMovies, setTrendingMovies] = useState([]);
   const [debouncedSearchTerm] = useDebounce(searchTerm, 500);
 
   // !-- Async --
@@ -75,7 +74,7 @@ const App = () => {
       setTrendingMovies(movies);
     }
     catch(error){
-      console.error(`Error fetching trending movies: ${error}`)
+      console.error(`Error fetching trending movies: ${error}`);
     }
   }
 
